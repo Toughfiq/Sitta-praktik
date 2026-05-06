@@ -1,4 +1,4 @@
-<script type="text/javascript">
+
 
 var dataPengguna = [
   {
@@ -151,5 +151,3 @@ var dataTracking = {
     ]
   }
 };
-
-</script>
