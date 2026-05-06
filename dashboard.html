@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — SITTA Universitas Terbuka</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="page-layout">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="brand-logo">UT</div>
+      <span>SITTA <small>Universitas Terbuka</small></span>
+    </div>
+
+    <ul class="nav-menu">
+      <li class="nav-item">
+        <a class="nav-link active" data-href="dashboard" href="dashboard.html">🏠 Dashboard</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-href="stok" href="stok.html">📚 Informasi Bahan Ajar</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-href="tracking" href="tracking.html">🚚 Tracking Pengiriman</a>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link dropdown-toggle">📊 Laporan ▾</button>
+        <ul class="dropdown-menu">
+          <li><button class="dropdown-item" onclick="showComingSoon('Monitoring Progress DO')">📋 Monitoring Progress DO Bahan Ajar</button></li>
+          <li><button class="dropdown-item" onclick="showComingSoon('Rekap Bahan Ajar')">📦 Rekap Bahan Ajar</button></li>
+        </ul>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" onclick="showComingSoon('Histori Transaksi')">🕒 Histori Transaksi</button>
+      </li>
+    </ul>
+
+    <div class="navbar-right">
+      <div class="user-chip" onclick="openModal('modalProfile')">
+        <div class="user-avatar" id="nav-user-avatar">A</div>
+        <span id="nav-user-name">User</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="color:rgba(255,255,255,0.7);" onclick="doLogout()">Keluar</button>
+    </div>
+  </nav>
+
+  <!-- PAGE CONTENT -->
+  <main class="page-content">
+
+    <!-- GREETING BANNER -->
+    <div class="greeting-banner" id="greetingBanner">
+      <div class="greeting-text">
+        <h2 id="greetingText">Selamat Datang!</h2>
+        <p id="greetingSubtext">Pantau dan kelola distribusi bahan ajar UT hari ini.</p>
+      </div>
+      <div class="greeting-icon" id="greetingIcon">🌤️</div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="dashboard-grid">
+      <div class="stat-card">
+        <div class="stat-icon green">📚</div>
+        <div class="stat-info">
+          <strong id="statBahan">5</strong>
+          <span>Judul Bahan Ajar</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon yellow">📦</div>
+        <div class="stat-info">
+          <strong id="statStok">—</strong>
+          <span>Total Stok</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">🚚</div>
+        <div class="stat-info">
+          <strong id="statDO">2</strong>
+          <span>Delivery Order Aktif</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">👥</div>
+        <div class="stat-info">
+          <strong id="statUser">5</strong>
+          <span>Pengguna Terdaftar</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU NAVIGASI CEPAT -->
+    <div class="card mb-8">
+      <div class="card-header">
+        <h3 class="card-title">Menu Utama</h3>
+        <span style="font-size:0.8rem;color:var(--gray-400);">Navigasi cepat ke fitur utama</span>
+      </div>
+      <div class="card-body">
+        <div class="menu-grid">
+          <div class="menu-card" onclick="window.location.href='stok.html'">
+            <span class="menu-icon">📚</span>
+            <h3>Informasi Bahan Ajar</h3>
+            <p>Lihat & kelola stok BMP</p>
+          </div>
+          <div class="menu-card" onclick="window.location.href='tracking.html'">
+            <span class="menu-icon">🚚</span>
+            <h3>Tracking Pengiriman</h3>
+            <p>Lacak status delivery order</p>
+          </div>
+          <div class="menu-card" onclick="showComingSoon('Monitoring Progress DO')">
+            <span class="menu-icon">📋</span>
+            <h3>Progress DO</h3>
+            <p>Monitoring delivery order</p>
+          </div>
+          <div class="menu-card" onclick="showComingSoon('Rekap Bahan Ajar')">
+            <span class="menu-icon">📦</span>
+            <h3>Rekap Bahan Ajar</h3>
+            <p>Laporan rekap stok & distribusi</p>
+          </div>
+          <div class="menu-card" onclick="showComingSoon('Histori Transaksi')">
+            <span class="menu-icon">🕒</span>
+            <h3>Histori Transaksi</h3>
+            <p>Riwayat transaksi bahan ajar</p>
+          </div>
+          <div class="menu-card" onclick="openModal('modalProfile')">
+            <span class="menu-icon">👤</span>
+            <h3>Profil Saya</h3>
+            <p>Lihat informasi akun</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABEL RINGKASAN BAHAN AJAR -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Ringkasan Stok Bahan Ajar</h3>
+        <a href="stok.html" class="btn btn-outline btn-sm">Lihat Semua →</a>
+      </div>
+      <div class="table-wrap" style="border:none;border-radius:0;">
+        <table class="data-table" id="tabelRingkasan">
+          <thead>
+            <tr>
+              <th>Kode Barang</th>
+              <th>Nama Bahan Ajar</th>
+              <th>Jenis</th>
+              <th>Edisi</th>
+              <th>Stok</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRingkasan">
+            <!-- diisi JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    &copy; 2025 <span>SITTA</span> — Universitas Terbuka. Sistem Informasi Tiras &amp; Transaksi Bahan Ajar.
+  </footer>
+</div>
+
+<!-- MODAL PROFILE -->
+<div class="modal-overlay" id="modalProfile">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalProfile')">✕</button>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div id="profileAvatar" style="width:64px;height:64px;border-radius:50%;background:var(--green-main);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:#fff;margin:0 auto 12px;">A</div>
+      <h3 class="modal-title" id="profileNama">—</h3>
+      <p style="color:var(--gray-400);font-size:0.85rem;" id="profileRole">—</p>
+    </div>
+    <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:16px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:0.8rem;color:var(--gray-400);">Email</span>
+        <span style="font-size:0.85rem;font-weight:600;" id="profileEmail">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:0.8rem;color:var(--gray-400);">Role</span>
+        <span style="font-size:0.85rem;font-weight:600;" id="profileRole2">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="font-size:0.8rem;color:var(--gray-400);">Lokasi</span>
+        <span style="font-size:0.85rem;font-weight:600;" id="profileLokasi">—</span>
+      </div>
+    </div>
+    <button class="btn btn-danger btn-full mt-4" onclick="doLogout()">Keluar dari Akun</button>
+  </div>
+</div>
+
+<!-- MODAL COMING SOON -->
+<div class="modal-overlay" id="modalComingSoon">
+  <div class="modal-box" style="text-align:center;">
+    <button class="modal-close" onclick="closeModal('modalComingSoon')">✕</button>
+    <div style="font-size:3rem;margin-bottom:12px;">🚧</div>
+    <h3 class="modal-title">Segera Hadir</h3>
+    <p class="modal-subtitle" id="comingSoonTitle">Fitur ini sedang dalam pengembangan.</p>
+    <button class="btn btn-primary" onclick="closeModal('modalComingSoon')">Kembali</button>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+<script>
+  /* === PROTEKSI HALAMAN === */
+  const currentUser = requireLogin();
+
+  /* === GREETING === */
+  function initGreeting() {
+    const g = getGreeting();
+    document.getElementById('greetingText').textContent = `${g.text}, ${currentUser.nama.split(' ')[0]}! 👋`;
+    document.getElementById('greetingSubtext').textContent =
+      `Anda login sebagai ${currentUser.role} — ${currentUser.lokasi}. Semangat bekerja hari ini!`;
+    document.getElementById('greetingIcon').textContent = g.icon;
+  }
+
+  /* === STAT CARDS === */
+  function initStats() {
+    const totalStok = dataBahanAjar.reduce((sum, b) => sum + b.stok, 0);
+    document.getElementById('statStok').textContent = totalStok.toLocaleString('id-ID');
+    document.getElementById('statBahan').textContent = dataBahanAjar.length;
+    document.getElementById('statUser').textContent = dataPengguna.length;
+    document.getElementById('statDO').textContent = Object.keys(dataTracking).length;
+  }
+
+  /* === TABEL RINGKASAN === */
+  function initTabel() {
+    const tbody = document.getElementById('tbodyRingkasan');
+    tbody.innerHTML = '';
+    dataBahanAjar.forEach(b => {
+      let stokBadge = '';
+      if (b.stok > 300) stokBadge = 'badge-success';
+      else if (b.stok > 150) stokBadge = 'badge-warning';
+      else stokBadge = 'badge-danger';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><code style="background:var(--green-pale);padding:2px 8px;border-radius:4px;font-size:0.8rem;color:var(--green-dark);">${b.kodeBarang}</code></td>
+        <td><strong>${b.namaBarang}</strong></td>
+        <td>${b.jenisBarang}</td>
+        <td>Edisi ${b.edisi}</td>
+        <td><span class="badge ${stokBadge}">${b.stok.toLocaleString('id-ID')}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* === PROFILE MODAL === */
+  function initProfile() {
+    document.getElementById('profileAvatar').textContent = currentUser.nama.charAt(0);
+    document.getElementById('profileNama').textContent   = currentUser.nama;
+    document.getElementById('profileRole').textContent   = currentUser.role;
+    document.getElementById('profileEmail').textContent  = currentUser.email;
+    document.getElementById('profileRole2').textContent  = currentUser.role;
+    document.getElementById('profileLokasi').textContent = currentUser.lokasi;
+  }
+
+  /* === COMING SOON === */
+  function showComingSoon(fitur) {
+    document.getElementById('comingSoonTitle').textContent = `Fitur "${fitur}" sedang dalam pengembangan.`;
+    openModal('modalComingSoon');
+  }
+
+  /* === LOGOUT === */
+  function doLogout() {
+    logout();
+  }
+
+  /* === INIT === */
+  initGreeting();
+  initStats();
+  initTabel();
+  initProfile();
+</script>
+</body>
+</html>

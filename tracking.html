@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tracking Pengiriman — SITTA Universitas Terbuka</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="page-layout">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="brand-logo">UT</div>
+      <span>SITTA <small>Universitas Terbuka</small></span>
+    </div>
+    <ul class="nav-menu">
+      <li class="nav-item"><a class="nav-link" data-href="dashboard" href="dashboard.html">🏠 Dashboard</a></li>
+      <li class="nav-item"><a class="nav-link" data-href="stok" href="stok.html">📚 Informasi Bahan Ajar</a></li>
+      <li class="nav-item"><a class="nav-link active" data-href="tracking" href="tracking.html">🚚 Tracking Pengiriman</a></li>
+      <li class="nav-item">
+        <button class="nav-link dropdown-toggle">📊 Laporan ▾</button>
+        <ul class="dropdown-menu">
+          <li><button class="dropdown-item" onclick="showComingSoon()">📋 Monitoring Progress DO</button></li>
+          <li><button class="dropdown-item" onclick="showComingSoon()">📦 Rekap Bahan Ajar</button></li>
+        </ul>
+      </li>
+      <li class="nav-item"><button class="nav-link" onclick="showComingSoon()">🕒 Histori Transaksi</button></li>
+    </ul>
+    <div class="navbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="nav-user-avatar">A</div>
+        <span id="nav-user-name">User</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="color:rgba(255,255,255,0.7);" onclick="logout()">Keluar</button>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <main class="page-content">
+    <div class="breadcrumb">
+      <a href="dashboard.html">Dashboard</a>
+      <span class="breadcrumb-sep">›</span>
+      <span>Tracking Pengiriman</span>
+    </div>
+    <div class="page-header">
+      <h1>🚚 Tracking Pengiriman</h1>
+      <p>Lacak status dan perjalanan paket bahan ajar Anda</p>
+    </div>
+
+    <!-- SEARCH BOX -->
+    <div class="tracking-search">
+      <h3 style="font-size:0.95rem;font-weight:700;color:var(--gray-800);margin-bottom:16px;">Cari Nomor Delivery Order</h3>
+      <div class="tracking-search-row">
+        <div class="form-group">
+          <label for="inputDO">Nomor DO / Billing</label>
+          <div class="input-wrap">
+            <span class="icon">🔍</span>
+            <input
+              type="text"
+              id="inputDO"
+              class="form-control"
+              placeholder="Contoh: 2023001234"
+            />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="cariTracking()" style="white-space:nowrap;padding:12px 28px;">
+          Cari Paket
+        </button>
+      </div>
+      <!-- Demo hint -->
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;color:var(--gray-400);">Coba nomor DO:</span>
+        <button class="link-btn" style="font-size:0.78rem;" onclick="autoFill('2023001234')">2023001234</button>
+        <button class="link-btn" style="font-size:0.78rem;" onclick="autoFill('2023005678')">2023005678</button>
+      </div>
+    </div>
+
+    <!-- HASIL TRACKING -->
+    <div class="tracking-result" id="trackingResult">
+
+      <!-- HEADER PAKET -->
+      <div class="tracking-header" id="trackingHeader">
+        <div>
+          <h3 id="trackNama">—</h3>
+          <p>Nomor DO: <strong id="trackNoDO">—</strong></p>
+          <p>Ekspedisi: <strong id="trackEkspedisi">—</strong></p>
+        </div>
+        <div style="text-align:right;">
+          <div id="trackStatusBadge" class="badge badge-warning" style="margin-bottom:8px;">—</div>
+          <p style="font-size:0.8rem;opacity:0.85;">Tanggal Kirim</p>
+          <strong id="trackTanggal" style="font-size:1rem;">—</strong>
+        </div>
+      </div>
+
+      <!-- PROGRESS BAR -->
+      <div class="card mb-4">
+        <div class="card-body" style="padding:20px 24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:0.85rem;font-weight:600;color:var(--gray-800);">Status Pengiriman</span>
+            <span style="font-size:0.85rem;font-weight:700;color:var(--green-main);" id="trackProgressLabel">—</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar" id="trackProgressBar" style="width:0%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;">
+            <span style="font-size:0.72rem;color:var(--gray-400);">📦 Diterima</span>
+            <span style="font-size:0.72rem;color:var(--gray-400);">🔄 Diproses</span>
+            <span style="font-size:0.72rem;color:var(--gray-400);">🚚 Perjalanan</span>
+            <span style="font-size:0.72rem;color:var(--gray-400);">✅ Terkirim</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFO DETAIL GRID -->
+      <div class="tracking-info-grid" id="trackingInfoGrid">
+        <div class="tracking-info-card">
+          <label>Ekspedisi</label>
+          <span id="infoEkspedisi">—</span>
+        </div>
+        <div class="tracking-info-card">
+          <label>Tanggal Kirim</label>
+          <span id="infoTanggal">—</span>
+        </div>
+        <div class="tracking-info-card">
+          <label>Jenis Paket</label>
+          <span id="infoPaket">—</span>
+        </div>
+        <div class="tracking-info-card">
+          <label>Total Pembayaran</label>
+          <span id="infoTotal" style="color:var(--green-main);">—</span>
+        </div>
+      </div>
+
+      <!-- TIMELINE PERJALANAN -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📍 Perjalanan Paket</h3>
+          <span id="trackJumlahStep" style="font-size:0.8rem;color:var(--gray-400);">0 checkpoint</span>
+        </div>
+        <div class="card-body">
+          <div class="timeline" id="trackTimeline">
+            <!-- diisi JS -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- EMPTY STATE (default) -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">📦</div>
+      <p style="font-weight:600;color:var(--gray-600);margin-bottom:4px;">Belum ada pencarian</p>
+      <p>Masukkan nomor Delivery Order di atas untuk melacak status pengiriman Anda.</p>
+    </div>
+
+    <!-- NOT FOUND STATE -->
+    <div class="empty-state hidden" id="notFoundState">
+      <div class="empty-icon">🔍</div>
+      <p style="font-weight:600;color:var(--gray-600);margin-bottom:4px;">Nomor DO tidak ditemukan</p>
+      <p>Pastikan nomor DO yang Anda masukkan sudah benar dan coba lagi.</p>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    &copy; 2025 <span>SITTA</span> — Universitas Terbuka.
+  </footer>
+</div>
+
+<!-- MODAL COMING SOON -->
+<div class="modal-overlay" id="modalComingSoon">
+  <div class="modal-box" style="text-align:center;">
+    <button class="modal-close" onclick="closeModal('modalComingSoon')">✕</button>
+    <div style="font-size:3rem;margin-bottom:12px;">🚧</div>
+    <h3 class="modal-title">Segera Hadir</h3>
+    <p class="modal-subtitle">Fitur ini sedang dalam pengembangan.</p>
+    <button class="btn btn-primary" onclick="closeModal('modalComingSoon')">Kembali</button>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+<script>
+  /* === PROTEKSI HALAMAN === */
+  requireLogin();
+
+  function showComingSoon() { openModal('modalComingSoon'); }
+
+  function autoFill(noDO) {
+    document.getElementById('inputDO').value = noDO;
+    cariTracking();
+  }
+
+  function cariTracking() {
+    const noDO = document.getElementById('inputDO').value.trim();
+
+    if (!noDO) {
+      showToast('Masukkan nomor Delivery Order terlebih dahulu!', 'warning');
+      return;
+    }
+
+    const emptyState    = document.getElementById('emptyState');
+    const notFoundState = document.getElementById('notFoundState');
+    const result        = document.getElementById('trackingResult');
+
+    // Cari data
+    const data = dataTracking[noDO];
+
+    if (!data) {
+      emptyState.classList.add('hidden');
+      notFoundState.classList.remove('hidden');
+      result.classList.remove('show');
+      showToast('Nomor DO tidak ditemukan!', 'error');
+      return;
+    }
+
+    // Sembunyikan empty & not found
+    emptyState.classList.add('hidden');
+    notFoundState.classList.add('hidden');
+
+    // === ISI HEADER ===
+    document.getElementById('trackNama').textContent      = data.nama;
+    document.getElementById('trackNoDO').textContent      = data.nomorDO;
+    document.getElementById('trackEkspedisi').textContent = data.ekspedisi;
+    document.getElementById('trackTanggal').textContent   = formatDate(data.tanggalKirim);
+
+    // === STATUS BADGE ===
+    const badge = document.getElementById('trackStatusBadge');
+    badge.textContent = data.status;
+    badge.className = 'badge';
+    if (data.status === 'Dikirim') {
+      badge.classList.add('badge-success');
+    } else if (data.status === 'Dalam Perjalanan') {
+      badge.classList.add('badge-warning');
+    } else {
+      badge.classList.add('badge-info');
+    }
+
+    // === PROGRESS BAR ===
+    const totalStep = data.perjalanan.length;
+    const progressPct = data.status === 'Dikirim' ? 100 : Math.min(Math.round((totalStep / 6) * 80), 80);
+    document.getElementById('trackProgressBar').style.width = progressPct + '%';
+    document.getElementById('trackProgressLabel').textContent = progressPct + '% — ' + data.status;
+
+    // === INFO DETAIL ===
+    document.getElementById('infoEkspedisi').textContent = data.ekspedisi;
+    document.getElementById('infoTanggal').textContent   = formatDate(data.tanggalKirim);
+    document.getElementById('infoPaket').textContent     = data.paket;
+    document.getElementById('infoTotal').textContent     = data.total;
+
+    // === TIMELINE ===
+    const timeline = document.getElementById('trackTimeline');
+    timeline.innerHTML = '';
+    document.getElementById('trackJumlahStep').textContent = totalStep + ' checkpoint';
+
+    // Tampilkan dari terbaru ke terlama
+    const perjalananReversed = [...data.perjalanan].reverse();
+    perjalananReversed.forEach((step, i) => {
+      const item = document.createElement('div');
+      item.className = 'timeline-item' + (i === 0 ? ' active' : '');
+      item.innerHTML = `
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <p>${step.keterangan}</p>
+          <time>${step.waktu}</time>
+        </div>
+      `;
+      timeline.appendChild(item);
+    });
+
+    // Tampilkan result
+    result.classList.add('show');
+    showToast('Data pengiriman ditemukan!', 'success');
+
+    // Scroll ke hasil
+    setTimeout(() => {
+      document.getElementById('trackingResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  /* === ENTER KEY === */
+  document.getElementById('inputDO').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') cariTracking();
+  });
+</script>
+</body>
+</html>

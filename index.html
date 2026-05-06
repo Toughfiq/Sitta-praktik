@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — SITTA Universitas Terbuka</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- LEFT PANEL -->
+  <div class="login-left">
+    <div class="login-brand">
+      <div class="login-brand-logo">UT</div>
+      <h1>SITTA</h1>
+      <p>Sistem Informasi Tiras &amp; Transaksi Bahan Ajar</p>
+    </div>
+    <div class="login-illustration">
+      <h2>Kelola Distribusi Bahan Ajar dengan Mudah</h2>
+      <p>Platform terpadu untuk pemesanan, distribusi, dan tracking bahan ajar di seluruh UPBJJ Universitas Terbuka.</p>
+      <div class="login-stats">
+        <div class="login-stat">
+          <strong>34+</strong>
+          <span>UPBJJ</span>
+        </div>
+        <div class="login-stat">
+          <strong>500+</strong>
+          <span>Judul BMP</span>
+        </div>
+        <div class="login-stat">
+          <strong>Real-time</strong>
+          <span>Tracking</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <h2>Selamat Datang</h2>
+      <p class="subtitle">Masuk ke akun SITTA Anda untuk melanjutkan</p>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <div class="input-wrap">
+          <span class="icon">✉</span>
+          <input
+            type="email"
+            id="email"
+            class="form-control"
+            placeholder="Masukkan email Anda"
+            autocomplete="email"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <span class="icon">🔒</span>
+          <input
+            type="password"
+            id="password"
+            class="form-control"
+            placeholder="Masukkan password Anda"
+            autocomplete="current-password"
+          />
+          <button class="toggle-pass" type="button" id="togglePass" title="Tampilkan password">👁</button>
+        </div>
+      </div>
+
+      <div class="login-links">
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;color:var(--gray-600);cursor:pointer;">
+          <input type="checkbox" id="rememberMe" style="accent-color:var(--green-main);" />
+          Ingat saya
+        </label>
+        <button class="link-btn" onclick="openModal('modalLupaPassword')">Lupa Password?</button>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="btnLogin" onclick="doLogin()">
+        Masuk
+      </button>
+
+      <div class="login-divider"><span>atau</span></div>
+
+      <button class="btn btn-outline btn-full" onclick="openModal('modalDaftar')">
+        Belum punya akun? Daftar
+      </button>
+
+      <!-- Demo hint -->
+      <div style="margin-top:24px;background:var(--green-pale);border-radius:var(--radius-sm);padding:14px 16px;">
+        <p style="font-size:0.78rem;color:var(--green-dark);font-weight:600;margin-bottom:6px;">💡 Akun Demo</p>
+        <p style="font-size:0.78rem;color:var(--gray-600);">Admin: <strong>admin@ut.ac.id</strong> / <strong>admin123</strong></p>
+        <p style="font-size:0.78rem;color:var(--gray-600);">UPBJJ: <strong>rina@ut.ac.id</strong> / <strong>rina123</strong></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL LUPA PASSWORD ===== -->
+<div class="modal-overlay" id="modalLupaPassword">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalLupaPassword')">✕</button>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:2.5rem;margin-bottom:8px;">🔑</div>
+      <h3 class="modal-title">Lupa Password</h3>
+      <p class="modal-subtitle">Masukkan email Anda. Kami akan mengirimkan instruksi reset password.</p>
+    </div>
+    <div class="form-group">
+      <label for="resetEmail">Email Terdaftar</label>
+      <div class="input-wrap">
+        <span class="icon">✉</span>
+        <input type="email" id="resetEmail" class="form-control" placeholder="email@ut.ac.id" />
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doResetPassword()">Kirim Instruksi Reset</button>
+    <button class="btn btn-ghost btn-full mt-4" onclick="closeModal('modalLupaPassword')">Batal</button>
+  </div>
+</div>
+
+<!-- ===== MODAL DAFTAR ===== -->
+<div class="modal-overlay" id="modalDaftar">
+  <div class="modal-box" style="max-width:480px;">
+    <button class="modal-close" onclick="closeModal('modalDaftar')">✕</button>
+    <h3 class="modal-title">Daftar Akun Baru</h3>
+    <p class="modal-subtitle">Isi formulir berikut untuk membuat akun SITTA</p>
+
+    <div class="form-group">
+      <label for="daftarNama">Nama Lengkap</label>
+      <div class="input-wrap">
+        <span class="icon">👤</span>
+        <input type="text" id="daftarNama" class="form-control" placeholder="Nama lengkap Anda" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="daftarEmail">Email</label>
+      <div class="input-wrap">
+        <span class="icon">✉</span>
+        <input type="email" id="daftarEmail" class="form-control" placeholder="email@ut.ac.id" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="daftarRole">Role / Unit</label>
+      <select id="daftarRole" class="form-control no-icon" style="padding-left:14px;">
+        <option value="">-- Pilih Role --</option>
+        <option value="UPBJJ-UT">UPBJJ-UT</option>
+        <option value="Puslaba">Puslaba</option>
+        <option value="Fakultas">Fakultas</option>
+        <option value="Administrator">Administrator</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="daftarPassword">Password</label>
+      <div class="input-wrap">
+        <span class="icon">🔒</span>
+        <input type="password" id="daftarPassword" class="form-control" placeholder="Buat password" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="daftarKonfirmasi">Konfirmasi Password</label>
+      <div class="input-wrap">
+        <span class="icon">🔒</span>
+        <input type="password" id="daftarKonfirmasi" class="form-control" placeholder="Ulangi password" />
+      </div>
+    </div>
+    <button class="btn btn-yellow btn-full" onclick="doDaftar()">Buat Akun</button>
+    <button class="btn btn-ghost btn-full mt-4" onclick="closeModal('modalDaftar')">Sudah punya akun? Masuk</button>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+<script>
+  /* === LOGIN LOGIC === */
+  function doLogin() {
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn      = document.getElementById('btnLogin');
+
+    // Validasi kosong
+    if (!email || !password) {
+      alert('Email dan password wajib diisi!');
+      return;
+    }
+
+    // Cek ke dataPengguna
+    const user = dataPengguna.find(function(u) {
+      return u.email === email && u.password === password;
+    });
+
+    if (user) {
+      // Simpan session lalu redirect
+      localStorage.setItem('sitta_user', JSON.stringify(user));
+      window.location.href = 'dashboard.html';
+    } else {
+      alert('Email / password yang Anda masukkan salah!');
+      document.getElementById('email').style.borderColor = 'red';
+      document.getElementById('password').style.borderColor = 'red';
+    }
+  }
+
+  /* === TOGGLE PASSWORD === */
+  document.getElementById('togglePass').addEventListener('click', function () {
+    const input = document.getElementById('password');
+    if (input.type === 'password') {
+      input.type = 'text';
+      this.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      this.textContent = '👁';
+    }
+  });
+
+  /* === ENTER KEY === */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  /* === RESET PASSWORD === */
+  function doResetPassword() {
+    const email = document.getElementById('resetEmail').value.trim();
+    if (!email) { showToast('Masukkan email Anda terlebih dahulu!', 'warning'); return; }
+    const user = dataPengguna.find(u => u.email === email);
+    if (user) {
+      closeModal('modalLupaPassword');
+      showToast('Instruksi reset password telah dikirim ke ' + email, 'success');
+    } else {
+      showToast('Email tidak ditemukan dalam sistem!', 'error');
+    }
+  }
+
+  /* === DAFTAR === */
+  function doDaftar() {
+    const nama      = document.getElementById('daftarNama').value.trim();
+    const email     = document.getElementById('daftarEmail').value.trim();
+    const role      = document.getElementById('daftarRole').value;
+    const pass      = document.getElementById('daftarPassword').value;
+    const konfirm   = document.getElementById('daftarKonfirmasi').value;
+
+    if (!nama || !email || !role || !pass || !konfirm) {
+      showToast('Semua field wajib diisi!', 'warning'); return;
+    }
+    if (pass !== konfirm) {
+      showToast('Password dan konfirmasi tidak cocok!', 'error'); return;
+    }
+    if (pass.length < 6) {
+      showToast('Password minimal 6 karakter!', 'warning'); return;
+    }
+    const exist = dataPengguna.find(u => u.email === email);
+    if (exist) {
+      showToast('Email sudah terdaftar!', 'error'); return;
+    }
+
+    closeModal('modalDaftar');
+    showToast('Akun berhasil dibuat! Silakan login.', 'success');
+  }
+
+  /* === CEK SESSION (jika sudah login, redirect) === */
+  if (getSession()) window.location.href = 'dashboard.html';
+</script>
+</body>
+</html>

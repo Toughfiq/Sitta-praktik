@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informasi Stok Bahan Ajar — SITTA Universitas Terbuka</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="page-layout">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="brand-logo">UT</div>
+      <span>SITTA <small>Universitas Terbuka</small></span>
+    </div>
+    <ul class="nav-menu">
+      <li class="nav-item"><a class="nav-link" data-href="dashboard" href="dashboard.html">🏠 Dashboard</a></li>
+      <li class="nav-item"><a class="nav-link active" data-href="stok" href="stok.html">📚 Informasi Bahan Ajar</a></li>
+      <li class="nav-item"><a class="nav-link" data-href="tracking" href="tracking.html">🚚 Tracking Pengiriman</a></li>
+      <li class="nav-item">
+        <button class="nav-link dropdown-toggle">📊 Laporan ▾</button>
+        <ul class="dropdown-menu">
+          <li><button class="dropdown-item" onclick="showComingSoon()">📋 Monitoring Progress DO</button></li>
+          <li><button class="dropdown-item" onclick="showComingSoon()">📦 Rekap Bahan Ajar</button></li>
+        </ul>
+      </li>
+      <li class="nav-item"><button class="nav-link" onclick="showComingSoon()">🕒 Histori Transaksi</button></li>
+    </ul>
+    <div class="navbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="nav-user-avatar">A</div>
+        <span id="nav-user-name">User</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="color:rgba(255,255,255,0.7);" onclick="logout()">Keluar</button>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <main class="page-content">
+    <div class="breadcrumb">
+      <a href="dashboard.html">Dashboard</a>
+      <span class="breadcrumb-sep">›</span>
+      <span>Informasi Bahan Ajar</span>
+    </div>
+    <div class="page-header">
+      <h1>📚 Informasi Stok Bahan Ajar</h1>
+      <p>Peragaan data bahan ajar secara dinamis — ditampilkan dari <code>dataBahanAjar</code></p>
+    </div>
+
+    <!-- STAT MINI -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px;" id="miniStats">
+      <!-- diisi JS -->
+    </div>
+
+    <!-- FORM TAMBAH STOK -->
+    <div class="add-stok-form" id="addStokForm">
+      <h3>➕ Tambah Bahan Ajar Baru</h3>
+      <div class="add-stok-grid">
+        <div class="form-group">
+          <label>Kode Lokasi</label>
+          <input type="text" id="inputKodeLokasi" class="form-control" placeholder="Contoh: 0JKT02" />
+        </div>
+        <div class="form-group">
+          <label>Kode Barang</label>
+          <input type="text" id="inputKodeBarang" class="form-control" placeholder="Contoh: EKMA4101" />
+        </div>
+        <div class="form-group">
+          <label>Nama Bahan Ajar</label>
+          <input type="text" id="inputNamaBarang" class="form-control" placeholder="Nama buku / modul" />
+        </div>
+        <div class="form-group">
+          <label>Jenis Barang</label>
+          <select id="inputJenisBarang" class="form-control">
+            <option value="BMP">BMP</option>
+            <option value="Modul">Modul</option>
+            <option value="Kit">Kit</option>
+            <option value="CD">CD</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Edisi</label>
+          <input type="number" id="inputEdisi" class="form-control" placeholder="1" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Stok</label>
+          <input type="number" id="inputStok" class="form-control" placeholder="0" min="0" />
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="tambahBahan()">✅ Simpan Bahan Ajar</button>
+        <button class="btn btn-ghost" onclick="tutupForm()">Batal</button>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="stok-toolbar">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Cari nama / kode barang..."
+          oninput="filterTabel()"
+        />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="sortTabel('namaBarang')">🔤 Urutkan Nama</button>
+        <button class="btn btn-outline btn-sm" onclick="sortTabel('stok')">📊 Urutkan Stok</button>
+        <button class="btn btn-primary btn-sm" onclick="toggleForm()">➕ Tambah Baru</button>
+      </div>
+    </div>
+
+    <!-- TABEL STOK -->
+    <div class="table-wrap">
+      <table class="data-table" id="tabelStok">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cover</th>
+            <th>Kode Lokasi</th>
+            <th>Kode Barang</th>
+            <th>Nama Bahan Ajar</th>
+            <th>Jenis</th>
+            <th>Edisi</th>
+            <th>Stok</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyStok">
+          <!-- diisi JS DOM -->
+        </tbody>
+      </table>
+      <!-- Empty state tabel -->
+      <div class="empty-state hidden" id="emptyTabel">
+        <div class="empty-icon">🔍</div>
+        <p>Tidak ada data yang cocok dengan pencarian.</p>
+      </div>
+    </div>
+
+    <!-- TOTAL ROW -->
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;gap:16px;flex-wrap:wrap;" id="totalRow">
+      <span style="font-size:0.85rem;color:var(--gray-600);">Total item: <strong id="totalItem">0</strong></span>
+      <span style="font-size:0.85rem;color:var(--gray-600);">Total stok: <strong id="totalStok" style="color:var(--green-main);">0</strong></span>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    &copy; 2025 <span>SITTA</span> — Universitas Terbuka.
+  </footer>
+</div>
+
+<!-- MODAL DETAIL BUKU -->
+<div class="modal-overlay" id="modalDetail">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalDetail')">✕</button>
+    <div style="display:flex;gap:20px;align-items:flex-start;margin-bottom:20px;">
+      <img id="detailCover" src="" alt="Cover" style="width:80px;height:100px;object-fit:cover;border-radius:6px;box-shadow:var(--shadow-md);" onerror="this.style.display='none'" />
+      <div>
+        <h3 class="modal-title" id="detailNama">—</h3>
+        <p style="color:var(--gray-400);font-size:0.85rem;" id="detailKode">—</p>
+      </div>
+    </div>
+    <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:16px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <p style="font-size:0.75rem;color:var(--gray-400);margin-bottom:2px;">Kode Lokasi</p>
+          <p style="font-weight:600;" id="detailLokasi">—</p>
+        </div>
+        <div>
+          <p style="font-size:0.75rem;color:var(--gray-400);margin-bottom:2px;">Jenis Barang</p>
+          <p style="font-weight:600;" id="detailJenis">—</p>
+        </div>
+        <div>
+          <p style="font-size:0.75rem;color:var(--gray-400);margin-bottom:2px;">Edisi</p>
+          <p style="font-weight:600;" id="detailEdisi">—</p>
+        </div>
+        <div>
+          <p style="font-size:0.75rem;color:var(--gray-400);margin-bottom:2px;">Stok Tersedia</p>
+          <p style="font-weight:700;color:var(--green-main);font-size:1.1rem;" id="detailStok">—</p>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full mt-4" onclick="closeModal('modalDetail')">Tutup</button>
+  </div>
+</div>
+
+<!-- MODAL HAPUS KONFIRMASI -->
+<div class="modal-overlay" id="modalHapus">
+  <div class="modal-box" style="text-align:center;">
+    <button class="modal-close" onclick="closeModal('modalHapus')">✕</button>
+    <div style="font-size:2.5rem;margin-bottom:12px;">🗑️</div>
+    <h3 class="modal-title">Hapus Bahan Ajar?</h3>
+    <p class="modal-subtitle" id="hapusNama">Apakah Anda yakin ingin menghapus bahan ajar ini?</p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn btn-ghost" onclick="closeModal('modalHapus')">Batal</button>
+      <button class="btn btn-danger" id="btnKonfirmasiHapus">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COMING SOON -->
+<div class="modal-overlay" id="modalComingSoon">
+  <div class="modal-box" style="text-align:center;">
+    <button class="modal-close" onclick="closeModal('modalComingSoon')">✕</button>
+    <div style="font-size:3rem;margin-bottom:12px;">🚧</div>
+    <h3 class="modal-title">Segera Hadir</h3>
+    <p class="modal-subtitle">Fitur ini sedang dalam pengembangan.</p>
+    <button class="btn btn-primary" onclick="closeModal('modalComingSoon')">Kembali</button>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+<script>
+  /* === PROTEKSI HALAMAN === */
+  requireLogin();
+
+  // Working copy data (agar bisa tambah/hapus tanpa ubah array asli)
+  let listBahan = [...dataBahanAjar];
+  let sortDir   = {};
+  let hapusIndex = null;
+
+  /* === MINI STATS === */
+  function renderMiniStats() {
+    const totalStok  = listBahan.reduce((s, b) => s + b.stok, 0);
+    const stokTinggi = listBahan.filter(b => b.stok > 300).length;
+    const stokRendah = listBahan.filter(b => b.stok <= 150).length;
+
+    document.getElementById('miniStats').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-icon green">📚</div>
+        <div class="stat-info"><strong>${listBahan.length}</strong><span>Total Judul</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon yellow">📦</div>
+        <div class="stat-info"><strong>${totalStok.toLocaleString('id-ID')}</strong><span>Total Stok</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">✅</div>
+        <div class="stat-info"><strong>${stokTinggi}</strong><span>Stok Aman (>300)</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">⚠️</div>
+        <div class="stat-info"><strong>${stokRendah}</strong><span>Stok Rendah (≤150)</span></div>
+      </div>
+    `;
+  }
+
+  /* === RENDER TABEL === */
+  function renderTabel(data) {
+    const tbody = document.getElementById('tbodyStok');
+    const emptyTabel = document.getElementById('emptyTabel');
+    tbody.innerHTML = '';
+
+    if (data.length === 0) {
+      emptyTabel.classList.remove('hidden');
+      document.getElementById('totalItem').textContent = '0';
+      document.getElementById('totalStok').textContent = '0';
+      return;
+    }
+
+    emptyTabel.classList.add('hidden');
+
+    let totalStok = 0;
+    data.forEach((b, i) => {
+      totalStok += b.stok;
+
+      // Status badge
+      let statusClass, statusText;
+      if (b.stok > 300) {
+        statusClass = 'badge-success'; statusText = 'Tersedia';
+      } else if (b.stok > 150) {
+        statusClass = 'badge-warning'; statusText = 'Terbatas';
+      } else {
+        statusClass = 'badge-danger'; statusText = 'Menipis';
+      }
+
+      // Stok bar width
+      const maxStok = Math.max(...listBahan.map(x => x.stok));
+      const barPct  = Math.round((b.stok / maxStok) * 100);
+
+      // Index asli di listBahan
+      const realIndex = listBahan.indexOf(b);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="color:var(--gray-400);font-weight:600;">${i + 1}</td>
+        <td>
+          <img src="${b.cover}" alt="${b.namaBarang}"
+            class="book-cover"
+            onerror="this.outerHTML='<div class=\\'cover-placeholder\\'>📖</div>'"
+          />
+        </td>
+        <td>
+          <code style="background:var(--gray-100);padding:2px 8px;border-radius:4px;font-size:0.78rem;">${b.kodeLokasi}</code>
+        </td>
+        <td>
+          <code style="background:var(--green-pale);padding:2px 8px;border-radius:4px;font-size:0.78rem;color:var(--green-dark);">${b.kodeBarang}</code>
+        </td>
+        <td>
+          <strong style="font-size:0.875rem;">${b.namaBarang}</strong>
+        </td>
+        <td>${b.jenisBarang}</td>
+        <td>Edisi ${b.edisi}</td>
+        <td>
+          <div class="stok-bar">
+            <div style="flex:1;background:var(--gray-200);border-radius:50px;height:6px;overflow:hidden;">
+              <div style="width:${barPct}%;height:100%;background:var(--green-main);border-radius:50px;"></div>
+            </div>
+            <span>${b.stok.toLocaleString('id-ID')}</span>
+          </div>
+        </td>
+        <td><span class="badge ${statusClass}">${statusText}</span></td>
+        <td>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-outline btn-sm" onclick="lihatDetail(${realIndex})" title="Detail">👁</button>
+            <button class="btn btn-danger btn-sm" onclick="konfirmasiHapus(${realIndex})" title="Hapus">🗑</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('totalItem').textContent = data.length;
+    document.getElementById('totalStok').textContent = totalStok.toLocaleString('id-ID');
+  }
+
+  /* === FILTER / SEARCH === */
+  function filterTabel() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = listBahan.filter(b =>
+      b.namaBarang.toLowerCase().includes(q) ||
+      b.kodeBarang.toLowerCase().includes(q) ||
+      b.kodeLokasi.toLowerCase().includes(q)
+    );
+    renderTabel(filtered);
+  }
+
+  /* === SORT === */
+  function sortTabel(field) {
+    sortDir[field] = !sortDir[field];
+    listBahan.sort((a, b) => {
+      if (sortDir[field]) return a[field] > b[field] ? 1 : -1;
+      return a[field] < b[field] ? 1 : -1;
+    });
+    renderTabel(listBahan);
+    showToast(`Diurutkan berdasarkan ${field === 'namaBarang' ? 'nama' : 'stok'}`, 'success');
+  }
+
+  /* === FORM TAMBAH === */
+  function toggleForm() {
+    const form = document.getElementById('addStokForm');
+    form.classList.toggle('show');
+    if (form.classList.contains('show')) {
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function tutupForm() {
+    document.getElementById('addStokForm').classList.remove('show');
+    // Reset form
+    ['inputKodeLokasi','inputKodeBarang','inputNamaBarang','inputEdisi','inputStok'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('inputJenisBarang').value = 'BMP';
+  }
+
+  function tambahBahan() {
+    const kodeLokasi  = document.getElementById('inputKodeLokasi').value.trim();
+    const kodeBarang  = document.getElementById('inputKodeBarang').value.trim();
+    const namaBarang  = document.getElementById('inputNamaBarang').value.trim();
+    const jenisBarang = document.getElementById('inputJenisBarang').value;
+    const edisi       = document.getElementById('inputEdisi').value.trim();
+    const stok        = parseInt(document.getElementById('inputStok').value);
+
+    if (!kodeLokasi || !kodeBarang || !namaBarang || !edisi || isNaN(stok)) {
+      showToast('Semua field wajib diisi!', 'warning');
+      return;
+    }
+    if (stok < 0) {
+      showToast('Stok tidak boleh negatif!', 'error');
+      return;
+    }
+    if (listBahan.find(b => b.kodeBarang === kodeBarang)) {
+      showToast('Kode barang sudah ada!', 'error');
+      return;
+    }
+
+    const newItem = {
+      kodeLokasi,
+      kodeBarang,
+      namaBarang,
+      jenisBarang,
+      edisi,
+      stok,
+      cover: ''
+    };
+
+    listBahan.push(newItem);
+    tutupForm();
+    renderTabel(listBahan);
+    renderMiniStats();
+    showToast(`"${namaBarang}" berhasil ditambahkan!`, 'success');
+  }
+
+  /* === LIHAT DETAIL === */
+  function lihatDetail(index) {
+    const b = listBahan[index];
+    document.getElementById('detailCover').src  = b.cover;
+    document.getElementById('detailNama').textContent   = b.namaBarang;
+    document.getElementById('detailKode').textContent   = b.kodeBarang;
+    document.getElementById('detailLokasi').textContent = b.kodeLokasi;
+    document.getElementById('detailJenis').textContent  = b.jenisBarang;
+    document.getElementById('detailEdisi').textContent  = 'Edisi ' + b.edisi;
+    document.getElementById('detailStok').textContent   = b.stok.toLocaleString('id-ID') + ' eksemplar';
+    openModal('modalDetail');
+  }
+
+  /* === HAPUS === */
+  function konfirmasiHapus(index) {
+    hapusIndex = index;
+    document.getElementById('hapusNama').textContent =
+      `Hapus "${listBahan[index].namaBarang}" (${listBahan[index].kodeBarang})?`;
+    openModal('modalHapus');
+  }
+
+  document.getElementById('btnKonfirmasiHapus').addEventListener('click', function () {
+    if (hapusIndex === null) return;
+    const nama = listBahan[hapusIndex].namaBarang;
+    listBahan.splice(hapusIndex, 1);
+    hapusIndex = null;
+    closeModal('modalHapus');
+    renderTabel(listBahan);
+    renderMiniStats();
+    showToast(`"${nama}" berhasil dihapus.`, 'success');
+  });
+
+  function showComingSoon() { openModal('modalComingSoon'); }
+
+  /* === INIT === */
+  renderMiniStats();
+  renderTabel(listBahan);
+</script>
+</body>
+</html>
